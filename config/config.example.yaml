@@ -1,9 +1,14 @@
 # Copy to config.yaml and fill in your Fyers app credentials.
 # config.yaml is gitignored: never commit real secrets.
 #
-# Create the app at https://myapi.fyers.in/dashboard/ with:
+# Create/activate the app at https://fyers.in/web/api-dashboard/user-apps with:
 #   - Redirect URI: https://trade.fyers.in/api-login/redirect-uri/index.html
 #   - Order placement + Market data permissions
+#   - A STATIC IP address (mandatory for order placement since the SEBI retail
+#     algo rules of 1 Apr 2026; data APIs work without one)
+#
+# The new algo-compliant app is type 200, so its App ID ends with "-200".
+# Old "-100" apps are data-only and cannot place orders.
 #
 # Secrets can also come from the environment (recommended):
 #   FYERS_CLIENT_ID, FYERS_SECRET_KEY, FYERS_ACCESS_TOKEN
@@ -12,7 +17,7 @@ capital: 100000
 mode: paper
 
 fyers:
-  client_id: "YOUR_APP_ID-100"
+  client_id: "YOUR_APP_ID-200"   # new algo app; -100 apps cannot place orders
   secret_key: "YOUR_SECRET_KEY"
   redirect_uri: "https://trade.fyers.in/api-login/redirect-uri/index.html"
 

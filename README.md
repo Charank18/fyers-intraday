@@ -121,12 +121,14 @@ pytest -q                                            # 25 tests
 
 ### Connect your Fyers account
 
-1. Create an app at <https://myapi.fyers.in/dashboard/> with
-   **Redirect URI** `https://trade.fyers.in/api-login/redirect-uri/index.html`
-   and **Order placement** + **Market data** permissions.
+1. Activate the **Algo trading app** at <https://fyers.in/web/api-dashboard/user-apps>
+   with the **Redirect URI** `https://trade.fyers.in/api-login/redirect-uri/index.html`,
+   **Order placement** + **Market data** permissions, and a **static IP address**
+   (mandatory for order placement — see section 8). The new app is type 200, so its
+   App ID ends in `-200`; old `-100` apps are data-only and cannot place orders.
 2. Put `client_id` and `secret_key` in `config.yaml`, or export them:
    ```bash
-   export FYERS_CLIENT_ID="XXXXXXXX-100"
+   export FYERS_CLIENT_ID="XXXXXXXX-200"
    export FYERS_SECRET_KEY="..."
    ```
 3. Log in once per trading day (Fyers tokens expire daily):
@@ -196,9 +198,11 @@ meaningless by construction. A profitable backtest is a **hypothesis**, not evid
 **Live limitations.** The loop polls closed candles over REST once per candle. It is not a
 websocket, so a fill can be a few seconds late and the process must be running. If the
 process dies with a position open, the protective SL-M order stays at the broker — but
-nothing will square it off at 15:12. Check the Fyers app. The live order path compiles and
-is unit-tested at the payload level, but it has **not** been exercised against a funded
-account from this repository: verify with one share first.
+nothing will square it off at 15:12. Check the Fyers app. Orders are rejected outright if
+they arrive from an IP that is not the one whitelisted on the app, so the machine that runs
+`live` must have that IP (see section 8). The live order path compiles and is unit-tested at
+the payload level, but it has **not** been exercised against a funded account from this
+repository: verify with one share first.
 
 **No edge is claimed for the default parameters.** They are a documented, sensible starting
 point. Whether this strategy has positive expectancy on your universe in this regime is an
@@ -210,11 +214,25 @@ tuned-to-look-good one.
 
 ## 8. Indian regulatory notes
 
-- **SEBI retail algo framework (2025).** API-based order placement by retail clients is
-  subject to broker approval and, above thresholds, exchange registration of the strategy,
-  with order tagging and static-IP whitelisting. **Ask Fyers support what is required for
-  your account before going live.** This repo tags orders with `orderTag:
-  "fyers-intraday"` to make them identifiable.
+- **SEBI retail algo rules, in force since 1 April 2026.** They are not optional:
+  - **A static IP is mandatory for order placement.** Register it on the app in the
+    [API dashboard](https://fyers.in/web/api-dashboard/user-apps). Every order from any
+    other IP is rejected with *“Orders are only allowed from whitelisted IP addresses”*.
+    Home broadband and mobile hotspots rotate IPs daily, so a normal laptop does not work
+    for `live` unless your ISP gives you a static IP; a small cloud VM with a fixed public
+    IP (AWS/GCP/any VPS — Fyers explicitly allows these) is the practical answer. Data
+    APIs (`fetch`, quotes, history) need no static IP, so backtesting anywhere is fine.
+  - **One app, type 200.** Old `-100` apps are data-only since 1 Apr 2026 and cannot
+    place orders. The new app ID ends in `-200`.
+  - **Daily 2FA.** Log in and exchange an auth code every trading day; refresh-token
+    sessions are not supported. Tokens do not survive the night.
+  - **Market orders run under MPP** (Market Price Protection) and are capped at 10 orders
+    per second. This repo's type-2 entries and type-3 SL-M stops are correct; both are
+    executed as MPP.
+  - Every order carries `orderTag: "fyers-intraday"` so you can identify algo orders.
+  - Third-party platforms that place orders must be empanelled with the broker. Running
+    your own code against your own account, as here, does not go through an empanelled
+    platform.
 - **MIS square-off.** Fyers force-squares intraday positions shortly after 15:15 with
   penalties and a brokerage charge. This system exits at 15:12; do not disable that.
 - **Taxes.** Intraday equity gains are speculative business income, taxed at your slab.
