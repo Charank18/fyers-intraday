@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "fyers-intraday"
+version = "0.1.0"
+description = "Risk-managed NSE intraday trading system for Fyers (Indian DEMAT accounts)"
+requires-python = ">=3.10"
+dependencies = [
+    "fyers-apiv3==3.1.1",
+    "pandas>=2.0",
+    "numpy>=1.24",
+    "PyYAML>=6.0",
+]
+
+[project.optional-dependencies]
+dev = ["pytest>=7.4"]
+
+[project.scripts]
+fyers-intraday = "trading.cli:main"
+
+[tool.setuptools]
+packages = ["trading"]
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+addopts = "-q"

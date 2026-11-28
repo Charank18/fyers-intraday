@@ -1,0 +1,67 @@
+# Copy to config.yaml and fill in your Fyers app credentials.
+# config.yaml is gitignored: never commit real secrets.
+#
+# Create the app at https://myapi.fyers.in/dashboard/ with:
+#   - Redirect URI: https://trade.fyers.in/api-login/redirect-uri/index.html
+#   - Order placement + Market data permissions
+#
+# Secrets can also come from the environment (recommended):
+#   FYERS_CLIENT_ID, FYERS_SECRET_KEY, FYERS_ACCESS_TOKEN
+
+capital: 100000
+mode: paper
+
+fyers:
+  client_id: "YOUR_APP_ID-100"
+  secret_key: "YOUR_SECRET_KEY"
+  redirect_uri: "https://trade.fyers.in/api-login/redirect-uri/index.html"
+
+# Liquid NSE cash-market names. Intraday equity, so -EQ symbols only.
+universe:
+  - NSE:RELIANCE-EQ
+  - NSE:SBIN-EQ
+  - NSE:ICICIBANK-EQ
+  - NSE:AXISBANK-EQ
+  - NSE:TATAMOTORS-EQ
+  - NSE:INFY-EQ
+
+strategy:
+  candle_minutes: 5
+  opening_range_minutes: 15
+  ema_fast: 9
+  ema_slow: 21
+  atr_period: 14
+  atr_stop_mult: 1.0
+  target_r_multiple: 1.8
+  breakeven_at_r: 0.8
+  volume_multiple: 1.2
+  volume_lookback: 20
+  min_range_pct: 0.15
+  max_range_pct: 1.5
+  allow_short: true
+  exit_on_vwap_loss: true
+
+risk:
+  risk_per_trade_pct: 0.5      # 0.5% of equity at risk per trade
+  max_position_pct: 20.0       # max 20% of intraday buying power per position
+  daily_loss_limit_pct: 2.0    # stop for the day at -2%
+  daily_profit_target_pct: 3.0 # bank the day at +3%
+  max_trades_per_day: 4
+  max_open_positions: 1
+  intraday_leverage: 5.0       # MIS margin multiple; confirm your actual limit
+
+session:
+  entry_start: "09:30"
+  entry_cutoff: "14:30"
+  square_off: "15:12"
+  warmup_days: 15
+
+costs:
+  brokerage_pct: 0.0003
+  brokerage_cap: 20.0
+  stt_sell_pct: 0.00025
+  exchange_txn_pct: 0.0000297
+  sebi_pct: 0.000001
+  stamp_buy_pct: 0.00003
+  gst_pct: 0.18
+  slippage_bps: 2.0
